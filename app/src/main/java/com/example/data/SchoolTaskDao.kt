@@ -37,4 +37,7 @@ interface SchoolTaskDao {
 
     @Query("DELETE FROM school_tasks WHERE id = :id")
     suspend fun deleteTaskById(id: Long)
+
+    @Query("DELETE FROM school_tasks")
+    suspend fun deleteAllTasks()
 }

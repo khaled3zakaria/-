@@ -139,7 +139,9 @@ fun TeacherSetupWizardScreen(
     var primarySection by remember { mutableIntStateOf(initialSettings.primarySectionNumber.coerceIn(1, SchoolStage.MAX_SECTIONS_PER_GRADE)) }
     val assignedClasses = remember {
         mutableStateListOf<AssignedClassGroup>().apply {
-            addAll(viewModel.getAssignedClasses())
+            if (initialSettings.assignedClassesJson.isNotBlank()) {
+                addAll(viewModel.getAssignedClasses())
+            }
         }
     }
     var autoArabicMapping by remember { mutableStateOf(true) }

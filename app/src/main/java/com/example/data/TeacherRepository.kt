@@ -44,6 +44,10 @@ class TeacherRepository(
         classDao.deleteClassById(id)
     }
 
+    suspend fun clearAllClasses() {
+        classDao.deleteAllClasses()
+    }
+
     suspend fun insertTask(task: SchoolTask): Long {
         return schoolTaskDao.insertTask(task)
     }
@@ -62,6 +66,10 @@ class TeacherRepository(
 
     suspend fun deleteTaskById(id: Long) {
         schoolTaskDao.deleteTaskById(id)
+    }
+
+    suspend fun clearAllTasks() {
+        schoolTaskDao.deleteAllTasks()
     }
 
     suspend fun seedInitialDataIfEmpty() {

@@ -122,8 +122,10 @@ import com.example.ui.components.AddEditTaskDialog
 import com.example.ui.components.ArabicSmartTextField
 import com.example.ui.components.ArabicVirtualKeyboard
 import com.example.ui.components.DailyTimingProfileCard
+import androidx.compose.material.icons.filled.RestartAlt
 import com.example.ui.components.QuickScheduleDialog
 import com.example.ui.components.SchoolStageGradeSectionCard
+import com.example.ui.components.StartNewScheduleDialog
 import com.example.ui.components.TimePickerDialog
 import com.example.ui.theme.AmberGold
 import com.example.ui.theme.AppGradients
@@ -171,6 +173,7 @@ fun TeacherMainScreen(
     var showQuickScheduleDialog by remember { mutableStateOf(false) }
     var showMorningTimePicker by remember { mutableStateOf(false) }
     var showEditProfileDialog by remember { mutableStateOf(false) }
+    var showStartNewScheduleDialog by remember { mutableStateOf(false) }
     var morningBriefingExpanded by remember { mutableStateOf(true) }
 
     val mainSchedulePhotoLauncher = rememberLauncherForActivityResult(
@@ -555,6 +558,15 @@ fun TeacherMainScreen(
                                         },
                                         label = { Text("حصة قرآن", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = EmeraldTeal) },
                                         modifier = Modifier.testTag("main_add_quran_chip")
+                                    )
+                                    FilterChip(
+                                        selected = false,
+                                        onClick = { showStartNewScheduleDialog = true },
+                                        leadingIcon = {
+                                            Icon(Icons.Default.RestartAlt, contentDescription = null, tint = AmberGold, modifier = Modifier.size(16.dp))
+                                        },
+                                        label = { Text("بدء جدول جديد", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = AmberGold) },
+                                        modifier = Modifier.testTag("main_start_new_schedule_chip")
                                     )
                                 }
 
@@ -1136,6 +1148,71 @@ fun TeacherMainScreen(
                             }
                         }
 
+                        // End Old Schedule & Start New Schedule Card (Ramadan / New Term / Changed Sections)
+                        item {
+                            Card(
+                                shape = RoundedCornerShape(20.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.3.dp, VibrantCoral.copy(alpha = 0.45f)),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("start_new_schedule_settings_card")
+                            ) {
+                                Column(modifier = Modifier.padding(16.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(42.dp)
+                                                .clip(RoundedCornerShape(13.dp))
+                                                .background(VibrantCoral.copy(alpha = 0.16f)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                Icons.Default.RestartAlt,
+                                                contentDescription = null,
+                                                tint = VibrantCoral,
+                                                modifier = Modifier.size(24.dp)
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.width(12.dp))
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = "انتهاء الجدول السابق وبدء جدول جديد",
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 14.sp,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Text(
+                                                text = "عند تغيّر الجدول أو الشعب أو حلول شهر رمضان أو فصل جديد — يلغي التذكيرات القديمة ويبدأ إعداد جدول جديد من البداية",
+                                                fontSize = 11.sp,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+
+                                    Spacer(modifier = Modifier.height(12.dp))
+
+                                    Button(
+                                        onClick = { showStartNewScheduleDialog = true },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(48.dp)
+                                            .testTag("start_new_schedule_settings_btn"),
+                                        shape = RoundedCornerShape(14.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = VibrantCoral,
+                                            contentColor = Color.White
+                                        )
+                                    ) {
+                                        Icon(Icons.Default.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text("إنهاء الجدول السابق وبدء جدول جديد", fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                        }
+
                         // Class Lead Reminder Offset Card
                         item {
                             Card(
@@ -1525,6 +1602,22 @@ fun TeacherMainScreen(
                 coroutineScope.launch {
                     snackbarHostState.showSnackbar("تم حفظ بيانات المعلم والمرحلة والصفوف بنجاح")
                 }
+            }
+        )
+    }
+
+    if (showStartNewScheduleDialog) {
+        StartNewScheduleDialog(
+            currentClassesCount = allClasses.size,
+            onDismiss = { showStartNewScheduleDialog = false },
+            onConfirmStartNew = { keepProfile, resetSections, resetTimings, clearTasks ->
+                showStartNewScheduleDialog = false
+                viewModel.startNewSchedule(
+                    keepTeacherAndSchool = keepProfile,
+                    resetAssignedSections = resetSections,
+                    resetTimingProfiles = resetTimings,
+                    clearSchoolTasks = clearTasks
+                )
             }
         )
     }

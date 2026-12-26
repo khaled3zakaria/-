@@ -399,10 +399,10 @@ class TeacherViewModel(application: Application) : AndroidViewModel(application)
             )
 
             if (extractedClasses.isNotEmpty()) {
-                repository.insertClasses(extractedClasses)
                 val currentOffset = settings.value.defaultReminderOffsetMinutes
                 extractedClasses.forEach { cls ->
-                    alarmScheduler.scheduleClassReminder(cls, currentOffset)
+                    val insertedId = repository.insertClass(cls.copy(id = 0L))
+                    alarmScheduler.scheduleClassReminder(cls.copy(id = insertedId), currentOffset)
                 }
             }
 
@@ -410,6 +410,50 @@ class TeacherViewModel(application: Application) : AndroidViewModel(application)
                 settings.value.morningBriefingTime,
                 settings.value.morningBriefingEnabled
             )
+        }
+    }
+
+    /**
+     * Ends the previous schedule (e.g., Ramadan timings, new term, added/changed sections,
+     * or full reset): cancels all old class alarms immediately, wipes old classes, optionally
+     * resets sections/timings/profile/tasks, and opens the setup wizard from Step 1.
+     */
+    fun startNewSchedule(
+        keepTeacherAndSchool: Boolean = true,
+        resetAssignedSections: Boolean = true,
+        resetTimingProfiles: Boolean = true,
+        clearSchoolTasks: Boolean = false
+    ) {
+        viewModelScope.launch {
+            val existingClasses = allClasses.value
+            existingClasses.forEach { cls ->
+                alarmScheduler.cancelClassReminder(cls.id)
+            }
+            alarmScheduler.scheduleDailyMorningBriefing(
+                settings.value.morningBriefingTime,
+                false
+            )
+
+            repository.clearAllClasses()
+            if (clearSchoolTasks) {
+                repository.clearAllTasks()
+            }
+
+            clearTimingExtractionState()
+            clearScheduleExtractionState()
+
+            val current = settings.value
+            val updatedSettings = current.copy(
+                teacherName = if (keepTeacherAndSchool) current.teacherName else "",
+                schoolName = if (keepTeacherAndSchool) current.schoolName else "",
+                primaryGradeNumber = if (resetAssignedSections) 1 else current.primaryGradeNumber,
+                primarySectionNumber = if (resetAssignedSections) 1 else current.primarySectionNumber,
+                assignedClassesJson = if (resetAssignedSections) "" else current.assignedClassesJson,
+                timingProfilesJson = if (resetTimingProfiles) "" else current.timingProfilesJson,
+                schoolTimingsString = if (resetTimingProfiles) "" else current.schoolTimingsString,
+                isSetupCompleted = false
+            )
+            settingsRepository.updateSettings(updatedSettings)
         }
     }
 

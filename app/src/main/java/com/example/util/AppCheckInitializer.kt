@@ -68,3 +68,14 @@ fun configureAppCheck(context: Context, intent: Intent?) {
         Log.e(TAG, "Failed to initialize Firebase App Check", e)
     }
 }
+
+fun ensureFirebaseInitialized(context: Context) {
+    if (FirebaseApp.getApps(context).isEmpty()) {
+        FirebaseApp.initializeApp(context)
+    }
+    if (FirebaseApp.getApps(context).isEmpty()) {
+        throw IllegalStateException(
+            "خدمة التفريغ الذكي غير مفعّلة في هذه النسخة لأن ملف إعدادات الربط السحابي لم يُدمج أثناء بناء ملف التثبيت. يمكنك إضافة الحصص يدوياً الآن، أو تفعيل ملف الإعدادات في جيت هب وإعادة التحديث."
+        )
+    }
+}

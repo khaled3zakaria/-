@@ -171,6 +171,7 @@ class TeacherScheduleAiExtractor {
         if (uris.isEmpty()) {
             throw IllegalArgumentException("يرجى اختيار صورة أو ملف PDF لجدول المعلم.")
         }
+        com.example.util.ensureFirebaseInitialized(context)
 
         val mediaPayloads = withContext(Dispatchers.IO) {
             var totalBytes = 0

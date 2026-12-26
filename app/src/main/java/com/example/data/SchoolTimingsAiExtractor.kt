@@ -167,6 +167,7 @@ class SchoolTimingsAiExtractor {
         if (uris.isEmpty()) {
             throw IllegalArgumentException("يرجى اختيار ملف واحد على الأقل.")
         }
+        com.example.util.ensureFirebaseInitialized(context)
 
         val mediaPayloads = withContext(Dispatchers.IO) {
             var totalBytes = 0

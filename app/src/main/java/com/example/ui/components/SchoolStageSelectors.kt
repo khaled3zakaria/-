@@ -2,12 +2,12 @@ package com.example.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,23 +15,30 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.School
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -51,15 +58,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.model.AssignedClassGroup
 import com.example.model.SchoolStage
+import com.example.ui.theme.BrightMint
 import com.example.ui.theme.ElectricViolet
 import com.example.ui.theme.EmeraldTeal
-import com.example.ui.theme.RoyalIndigo
 import com.example.ui.theme.VibrantCoral
 
 /**
- * Dropdown-based selector for School Stage (Primary 6 grades, Middle 3 grades, High 3 grades),
- * Grade number, and Section number (strictly 1..20), plus support for adding multiple
- * grade/section assignments taught by the teacher.
+ * Dropdown + instant multi-select selector for School Stage (Primary 6 grades, Middle 3 grades,
+ * High 3 grades), Grade number, and unlimited Section combinations across all grades.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -81,11 +87,12 @@ fun SchoolStageGradeSectionCard(
 
     val safeGrade = selectedGrade.coerceIn(1, selectedStage.gradeCount)
     val safeSection = selectedSection.coerceIn(1, SchoolStage.MAX_SECTIONS_PER_GRADE)
+    val primaryAccent = MaterialTheme.colorScheme.primary
 
     Card(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, ElectricViolet.copy(alpha = 0.25f)),
+        border = BorderStroke(1.dp, primaryAccent.copy(alpha = 0.3f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -98,13 +105,13 @@ fun SchoolStageGradeSectionCard(
                     modifier = Modifier
                         .size(38.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(ElectricViolet.copy(alpha = 0.14f)),
+                        .background(ElectricViolet.copy(alpha = 0.16f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         Icons.Default.Layers,
                         contentDescription = null,
-                        tint = ElectricViolet,
+                        tint = primaryAccent,
                         modifier = Modifier.size(21.dp)
                     )
                 }
@@ -117,7 +124,7 @@ fun SchoolStageGradeSectionCard(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "يحدد عدد الصفوف تلقائياً وتصل الشعب حتى 20 شعبة لكل صف",
+                        text = "أضف جميع الصفوف والشعب التي تدرّسها بدون حد أقصى",
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -135,15 +142,15 @@ fun SchoolStageGradeSectionCard(
                     readOnly = true,
                     label = { Text("المرحلة الدراسية *", fontWeight = FontWeight.SemiBold) },
                     leadingIcon = {
-                        Icon(Icons.Default.School, contentDescription = null, tint = ElectricViolet)
+                        Icon(Icons.Default.School, contentDescription = null, tint = primaryAccent)
                     },
                     trailingIcon = {
                         ExposedDropdownMenuDefaults.TrailingIcon(expanded = stageMenuExpanded)
                     },
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = ElectricViolet,
-                        focusedLabelColor = ElectricViolet
+                        focusedBorderColor = primaryAccent,
+                        focusedLabelColor = primaryAccent
                     ),
                     modifier = Modifier
                         .menuAnchor(MenuAnchorType.PrimaryNotEditable)
@@ -161,7 +168,7 @@ fun SchoolStageGradeSectionCard(
                                 Text(
                                     text = "${stage.arabicName} (${stage.gradeCount} صفوف)",
                                     fontWeight = if (stage == selectedStage) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (stage == selectedStage) ElectricViolet else MaterialTheme.colorScheme.onSurface
+                                    color = if (stage == selectedStage) primaryAccent else MaterialTheme.colorScheme.onSurface
                                 )
                             },
                             onClick = {
@@ -173,12 +180,11 @@ fun SchoolStageGradeSectionCard(
                 }
             }
 
-            // 2. Grade & Section Dropdowns side by side
+            // 2. Grade & Section Dropdowns side by side (picker only; never overwrites added classes)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Grade Dropdown (1..6 for Primary, 1..3 for Middle/High)
                 ExposedDropdownMenuBox(
                     expanded = gradeMenuExpanded,
                     onExpandedChange = { gradeMenuExpanded = !gradeMenuExpanded },
@@ -194,8 +200,8 @@ fun SchoolStageGradeSectionCard(
                         },
                         shape = RoundedCornerShape(14.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = RoyalIndigo,
-                            focusedLabelColor = RoyalIndigo
+                            focusedBorderColor = primaryAccent,
+                            focusedLabelColor = primaryAccent
                         ),
                         singleLine = true,
                         modifier = Modifier
@@ -214,7 +220,7 @@ fun SchoolStageGradeSectionCard(
                                     Text(
                                         text = selectedStage.gradeLabel(gradeNum),
                                         fontWeight = if (gradeNum == safeGrade) FontWeight.Bold else FontWeight.Normal,
-                                        color = if (gradeNum == safeGrade) RoyalIndigo else MaterialTheme.colorScheme.onSurface
+                                        color = if (gradeNum == safeGrade) primaryAccent else MaterialTheme.colorScheme.onSurface
                                     )
                                 },
                                 onClick = {
@@ -226,7 +232,6 @@ fun SchoolStageGradeSectionCard(
                     }
                 }
 
-                // Section Dropdown (1..20)
                 ExposedDropdownMenuBox(
                     expanded = sectionMenuExpanded,
                     onExpandedChange = { sectionMenuExpanded = !sectionMenuExpanded },
@@ -275,54 +280,110 @@ fun SchoolStageGradeSectionCard(
                 }
             }
 
-            // Add another Grade/Section button (for teachers teaching multiple grades/sections)
+            // 3. Add button for the currently picked (Grade, Section)
             val currentGroup = AssignedClassGroup(safeGrade, safeSection)
             val alreadyAdded = assignedClasses.contains(currentGroup)
-            OutlinedButton(
+            Button(
                 onClick = { onAddAssignedClass(currentGroup) },
                 enabled = !alreadyAdded,
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(
-                    1.2.dp,
-                    if (alreadyAdded) MaterialTheme.colorScheme.outlineVariant else VibrantCoral
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = VibrantCoral,
+                    contentColor = Color.White,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                 ),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)
                     .testTag("add_assigned_class_button")
             ) {
                 Icon(
-                    Icons.Default.Add,
+                    if (alreadyAdded) Icons.Default.Check else Icons.Default.Add,
                     contentDescription = null,
-                    tint = if (alreadyAdded) MaterialTheme.colorScheme.outline else VibrantCoral,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = if (alreadyAdded) "هذا الصف والشعبة مضافان في صفوفك"
-                    else "إضافة (${currentGroup.displayLabel(selectedStage)}) إلى الصفوف التي أدرسها",
+                    text = if (alreadyAdded) {
+                        "(${currentGroup.displayLabel(selectedStage)}) مضاف — اختر صفاً أو شعبة أخرى لإضافتها"
+                    } else {
+                        "إضافة (${currentGroup.displayLabel(selectedStage)}) إلى صفوفي"
+                    },
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (alreadyAdded) MaterialTheme.colorScheme.outline else VibrantCoral
+                    fontWeight = FontWeight.Bold
                 )
             }
 
-            // Assigned classes chips list
+            // 4. Instant 1-tap multi-select section strip for the active grade (unlimited sections!)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = "تحديد سريع لعدة شعب في ${selectedStage.gradeLabel(safeGrade)} (اضغط لإضافة أو إزالة):",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    items((1..SchoolStage.MAX_SECTIONS_PER_GRADE).toList()) { secNum ->
+                        val group = AssignedClassGroup(safeGrade, secNum)
+                        val isSelected = assignedClasses.contains(group)
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = {
+                                onSectionSelected(secNum)
+                                if (isSelected) {
+                                    onRemoveAssignedClass(group)
+                                } else {
+                                    onAddAssignedClass(group)
+                                }
+                            },
+                            leadingIcon = if (isSelected) {
+                                {
+                                    Icon(
+                                        Icons.Default.Check,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
+                            } else null,
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = BrightMint,
+                                selectedLabelColor = Color.White,
+                                selectedLeadingIconColor = Color.White
+                            ),
+                            label = {
+                                Text(
+                                    text = "شعبة $secNum",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            },
+                            modifier = Modifier.testTag("quick_section_chip_${safeGrade}_$secNum")
+                        )
+                    }
+                }
+            }
+
+            // 5. All selected grade/section chips (high contrast in both Light and Dark themes)
             if (assignedClasses.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             Icons.Default.Groups,
                             contentDescription = null,
-                            tint = RoyalIndigo,
-                            modifier = Modifier.size(16.dp)
+                            tint = primaryAccent,
+                            modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "الصفوف والشعب التي تدرّسها (${assignedClasses.size}):",
-                            fontSize = 12.sp,
+                            fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
-                            color = RoyalIndigo
+                            color = primaryAccent
                         )
                     }
 
@@ -333,37 +394,35 @@ fun SchoolStageGradeSectionCard(
                         assignedClasses.forEach { group ->
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = RoyalIndigo.copy(alpha = 0.12f),
-                                border = BorderStroke(1.dp, RoyalIndigo.copy(alpha = 0.3f))
+                                color = primaryAccent.copy(alpha = 0.14f),
+                                border = BorderStroke(1.dp, primaryAccent.copy(alpha = 0.4f))
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.padding(start = 10.dp, end = 4.dp, top = 2.dp, bottom = 2.dp)
+                                    modifier = Modifier.padding(start = 10.dp, end = 2.dp, top = 2.dp, bottom = 2.dp)
                                 ) {
                                     Text(
                                         text = group.displayLabel(selectedStage),
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = RoyalIndigo
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
-                                    if (assignedClasses.size > 1) {
-                                        androidx.compose.material3.IconButton(
-                                            onClick = { onRemoveAssignedClass(group) }
+                                    IconButton(
+                                        onClick = { onRemoveAssignedClass(group) }
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(24.dp)
+                                                .clip(RoundedCornerShape(6.dp))
+                                                .background(primaryAccent.copy(alpha = 0.2f)),
+                                            contentAlignment = Alignment.Center
                                         ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(24.dp)
-                                                    .clip(RoundedCornerShape(6.dp))
-                                                    .background(RoyalIndigo.copy(alpha = 0.15f)),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Icon(
-                                                    Icons.Default.Close,
-                                                    contentDescription = "حذف الصف والشعبة",
-                                                    tint = RoyalIndigo,
-                                                    modifier = Modifier.size(14.dp)
-                                                )
-                                            }
+                                            Icon(
+                                                Icons.Default.Close,
+                                                contentDescription = "حذف الصف والشعبة",
+                                                tint = primaryAccent,
+                                                modifier = Modifier.size(14.dp)
+                                            )
                                         }
                                     }
                                 }

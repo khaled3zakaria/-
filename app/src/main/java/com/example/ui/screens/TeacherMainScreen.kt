@@ -2458,16 +2458,10 @@ private fun EditTeacherSchoolArabicDialog(
                         selectedGrade = selectedGrade,
                         onGradeSelected = { newGrade ->
                             selectedGrade = newGrade
-                            if (assignedClasses.size == 1) {
-                                assignedClasses = listOf(AssignedClassGroup(newGrade, selectedSection))
-                            }
                         },
                         selectedSection = selectedSection,
                         onSectionSelected = { newSection ->
                             selectedSection = newSection
-                            if (assignedClasses.size == 1) {
-                                assignedClasses = listOf(AssignedClassGroup(selectedGrade, newSection))
-                            }
                         },
                         assignedClasses = assignedClasses,
                         onAddAssignedClass = { group ->
@@ -2476,9 +2470,7 @@ private fun EditTeacherSchoolArabicDialog(
                             }
                         },
                         onRemoveAssignedClass = { group ->
-                            if (assignedClasses.size > 1) {
-                                assignedClasses = assignedClasses.filterNot { it == group }
-                            }
+                            assignedClasses = assignedClasses.filterNot { it == group }
                         }
                     )
 
@@ -2498,7 +2490,9 @@ private fun EditTeacherSchoolArabicDialog(
                                     selectedStage,
                                     selectedGrade,
                                     selectedSection,
-                                    assignedClasses
+                                    assignedClasses.ifEmpty {
+                                        listOf(AssignedClassGroup(selectedGrade, selectedSection))
+                                    }
                                 )
                             },
                             shape = RoundedCornerShape(12.dp),

@@ -390,7 +390,7 @@ fun SchedulePhotoUploadStepContent(
                         text = "إضافة حصص غير موجودة بالجدول (للتذكير بها):",
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
-                        color = RoyalIndigo
+                        color = MaterialTheme.colorScheme.primary
                     )
                     Text(
                         text = "يمكنك تصنيف كل حصة هل هي دورية (أسبوعية / شهرية) أم مؤقتة (لهذا الأسبوع أو لهذا اليوم فقط)",
@@ -425,7 +425,7 @@ fun SchedulePhotoUploadStepContent(
                     text = "مراجعة الحصص حسب اليوم (إجمالي: ${extractedClasses.size}):",
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
-                    color = RoyalIndigo
+                    color = MaterialTheme.colorScheme.primary
                 )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),

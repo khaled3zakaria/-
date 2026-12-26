@@ -394,7 +394,9 @@ fun TeacherSetupWizardScreen(
                                         schoolStage = schoolStage,
                                         primaryGradeNumber = primaryGrade,
                                         primarySectionNumber = primarySection,
-                                        assignedClasses = assignedClasses.toList(),
+                                        assignedClasses = assignedClasses.toList().ifEmpty {
+                                            listOf(AssignedClassGroup(primaryGrade, primarySection))
+                                        },
                                         timingProfiles = timingProfiles.toList(),
                                         extractedClasses = extractedClasses.toList()
                                     )
@@ -448,25 +450,17 @@ fun TeacherSetupWizardScreen(
                     selectedGrade = primaryGrade,
                     onGradeSelected = { newGrade ->
                         primaryGrade = newGrade
-                        if (assignedClasses.size <= 1) {
-                            assignedClasses.clear()
-                            assignedClasses.add(AssignedClassGroup(newGrade, primarySection))
-                        }
                     },
                     selectedSection = primarySection,
                     onSectionSelected = { newSection ->
                         primarySection = newSection
-                        if (assignedClasses.size <= 1) {
-                            assignedClasses.clear()
-                            assignedClasses.add(AssignedClassGroup(primaryGrade, newSection))
-                        }
                     },
                     assignedClasses = assignedClasses,
                     onAddAssignedClass = { group ->
                         if (group !in assignedClasses) assignedClasses.add(group)
                     },
                     onRemoveAssignedClass = { group ->
-                        if (assignedClasses.size > 1) assignedClasses.remove(group)
+                        assignedClasses.remove(group)
                     },
                     autoArabicMapping = autoArabicMapping,
                     onToggleAutoArabicMapping = { autoArabicMapping = !autoArabicMapping },

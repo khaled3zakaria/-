@@ -1,5 +1,5 @@
 {
-  "name": "جدول وتذكير المعلم",
+  "name": "حصتي",
   "description": "تطبيق متكامل للمعلمين لإدارة الجدول المدرسي، التذكير المسبق بالحصص والملاحظات، والتنبيه الصباحي اليومي بعدد الحصص والشعب والتكليفات.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

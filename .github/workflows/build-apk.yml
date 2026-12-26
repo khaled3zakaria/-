@@ -78,13 +78,13 @@ jobs:
 
       - name: Copy APK with friendly filename
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/TeacherSchedule.apk
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Hessati.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: TeacherSchedule-APK
-          path: app/build/outputs/apk/debug/TeacherSchedule.apk
+          name: Hessati-APK
+          path: app/build/outputs/apk/debug/Hessati.apk
           if-no-files-found: error
 
       - name: Publish direct APK download in GitHub Releases
@@ -98,6 +98,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -f "$TAG"
           git push -f origin "$TAG"
-          gh release create "$TAG" "app/build/outputs/apk/debug/TeacherSchedule.apk" \
-            --title "تطبيق جدول وتذكير المعلم (APK)" \
-            --notes "ملف التثبيت المباشر لأجهزة أندرويد (TeacherSchedule.apk) جاهز للتحميل والمشاركة عبر واتساب."
+          gh release create "$TAG" "app/build/outputs/apk/debug/Hessati.apk" \
+            --title "تطبيق حصتي - Hessati" \
+            --notes "ملف التثبيت المباشر لأجهزة أندرويد جاهز للتحميل والمشاركة عبر واتساب."

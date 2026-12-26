@@ -1659,7 +1659,7 @@ private fun VibrantMainTopHeader(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "جدول وتذكير المعلم",
+                    text = "حصتي",
                     style = MaterialTheme.typography.titleLarge,
                     color = Color.White,
                     fontWeight = FontWeight.Bold
